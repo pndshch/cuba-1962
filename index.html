@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>キューバ危機 1962 — 13日間の決断 / Cuban Missile Crisis</title>
+<meta name="description" content="1962年10月、核戦争の瀬戸際。13日間の決断で世界の運命を握れ。Cuban Missile Crisis — 13 Days of Decision. Pinda Lab.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+@font-face{font-family:'CRT';src:local('Courier New'),local('monospace')}
+:root{
+  --bg:#0a0e0a;--panel:#0d120d;--border:#1a2a1a;
+  --green:#33ff33;--dim-green:#1a4a1a;--amber:#ffaa00;
+  --red:#ff3333;--white:#d4e4d4;--muted:#556655;
+  --defcon5:#33ff33;--defcon4:#88ff33;--defcon3:#ffff33;
+  --defcon2:#ffaa33;--defcon1:#ff3333;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--green);font-family:'Courier New',monospace}
+body{display:flex;flex-direction:column;position:relative}
+
+/* Scanline overlay */
+body::after{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+}
+
+/* ── Top bar ── */
+.top-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 12px;background:#060a06;border-bottom:1px solid var(--border);
+  flex-shrink:0;min-height:36px;gap:8px;
+}
+.top-bar .label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.top-bar .date{font-size:13px;color:var(--amber);font-weight:bold}
+.lang-sw{display:flex;gap:2px}
+.lang-sw button{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  font-family:inherit;font-size:10px;padding:2px 8px;cursor:pointer;border-radius:3px;
+}
+.lang-sw button.active{background:var(--dim-green);color:var(--green);border-color:var(--green)}
+
+/* ── DEFCON bar ── */
+.defcon-bar{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;background:#080c08;border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.defcon-label{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.defcon-indicators{display:flex;gap:4px}
+.defcon-dot{
+  width:28px;height:18px;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:bold;color:#000;
+  transition:all 0.5s;opacity:0.2;
+}
+.defcon-dot.active{opacity:1;animation:pulse-defcon 1.5s ease-in-out infinite}
+.defcon-dot.lit{opacity:0.7}
+.d5{background:var(--defcon5)}.d4{background:var(--defcon4)}
+.d3{background:var(--defcon3)}.d2{background:var(--defcon2)}.d1{background:var(--defcon1)}
+@keyframes pulse-defcon{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+.meters{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
+.meter{display:flex;align-items:center;gap:4px;font-size:10px}
+.meter-label{color:var(--muted)}
+.meter-bar{width:50px;height:6px;background:#111;border-radius:3px;overflow:hidden}
+.meter-fill{height:100%;border-radius:3px;transition:width 0.8s ease}
+.meter-world .meter-fill{background:#3388ff}
+.meter-soviet .meter-fill{background:#ff4444}
+
+/* ── Main area ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.map-container{flex:0 1 45vh;position:relative;min-height:120px}
+.map-container canvas{width:100%;height:100%;display:block}
+
+/* ── Bottom panel ── */
+.bottom-panel{
+  flex:1 1 auto;min-height:180px;max-height:55vh;overflow-y:auto;
+  background:var(--panel);border-top:2px solid var(--border);
+  padding:12px;display:flex;flex-direction:column;gap:10px;
+}
+.briefing{
+  font-size:13px;line-height:1.7;color:var(--white);
+  padding:10px;background:#080c08;border:1px solid var(--border);border-radius:4px;
+  max-height:120px;overflow-y:auto;
+}
+.briefing .day-title{color:var(--amber);font-weight:bold;margin-bottom:6px;font-size:14px}
+.briefing .source{color:var(--muted);font-size:10px;margin-bottom:4px}
+
+.choices{display:flex;flex-direction:column;gap:6px}
+.choice-btn{
+  background:#0a150a;border:1px solid var(--dim-green);color:var(--green);
+  font-family:inherit;font-size:12px;padding:10px 14px;cursor:pointer;
+  border-radius:4px;text-align:left;transition:all 0.2s;line-height:1.5;
+}
+.choice-btn:hover{background:var(--dim-green);border-color:var(--green)}
+.choice-btn:active{transform:scale(0.98)}
+.choice-btn .choice-id{color:var(--amber);font-weight:bold;margin-right:6px}
+
+.feedback{
+  font-size:12px;line-height:1.6;color:var(--amber);
+  padding:10px;background:#151a08;border:1px solid #2a2a0a;border-radius:4px;
+}
+.feedback .hist{color:var(--muted);font-size:11px;margin-top:6px;font-style:italic}
+
+.next-btn{
+  align-self:flex-end;background:var(--dim-green);border:1px solid var(--green);
+  color:var(--green);font-family:inherit;font-size:13px;
+  padding:8px 24px;cursor:pointer;border-radius:4px;font-weight:bold;
+}
+.next-btn:hover{background:#1a5a1a}
+
+/* ── Title screen ── */
+.screen-title{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:var(--bg);z-index:100;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px;
+}
+.screen-title h1{
+  font-size:clamp(24px,5vw,48px);color:var(--green);letter-spacing:2px;
+  margin-bottom:8px;text-shadow:0 0 20px rgba(51,255,51,0.3);
+}
+.screen-title h2{
+  font-size:clamp(14px,3vw,22px);color:var(--amber);margin-bottom:4px;
+}
+.screen-title .subtitle{font-size:14px;color:var(--muted);margin-bottom:30px}
+.screen-title .year-big{
+  font-size:clamp(60px,15vw,120px);font-weight:900;color:var(--dim-green);
+  letter-spacing:8px;line-height:1;margin-bottom:10px;
+}
+.screen-title .start-btn{
+  background:transparent;border:2px solid var(--green);color:var(--green);
+  font-family:inherit;font-size:18px;padding:14px 48px;cursor:pointer;
+  border-radius:4px;letter-spacing:3px;margin-top:20px;
+  animation:blink-border 2s ease-in-out infinite;
+}
+.screen-title .start-btn:hover{background:var(--dim-green)}
+@keyframes blink-border{0%,100%{border-color:var(--green)}50%{border-color:var(--dim-green)}}
+
+.screen-title .intro-text{
+  max-width:600px;font-size:13px;line-height:1.8;color:var(--white);
+  margin-top:16px;text-align:center;
+}
+
+/* ── End screen ── */
+.screen-end{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:rgba(10,14,10,0.95);z-index:100;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px;
+}
+.screen-end.show{display:flex}
+.screen-end h2{font-size:clamp(20px,4vw,36px);margin-bottom:12px}
+.screen-end .end-desc{
+  max-width:600px;font-size:14px;line-height:1.8;color:var(--white);margin-bottom:20px;
+}
+.screen-end .end-stats{font-size:12px;color:var(--muted);margin-bottom:20px}
+.screen-end .replay-btn{
+  background:transparent;border:2px solid var(--green);color:var(--green);
+  font-family:inherit;font-size:16px;padding:12px 40px;cursor:pointer;
+  border-radius:4px;letter-spacing:2px;
+}
+.screen-end .replay-btn:hover{background:var(--dim-green)}
+
+/* ── Nuclear flash ── */
+.nuke-flash{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:#fff;z-index:200;opacity:0;pointer-events:none;
+  transition:opacity 0.1s;
+}
+.nuke-flash.active{opacity:1;pointer-events:all}
+
+/* ── Responsive ── */
+@media(max-width:600px){
+  .defcon-bar{flex-wrap:wrap;gap:6px}
+  .meters{margin-left:0;width:100%}
+  .defcon-dot{width:22px;height:14px;font-size:8px}
+  .bottom-panel{max-height:55vh;padding:8px}
+  .briefing{font-size:12px;max-height:100px}
+  .choice-btn{font-size:11px;padding:8px 10px}
+}
+
+.hidden{display:none!important}
+
+/* ── War glow on DEFCON 1/2 ── */
+.war-glow{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:50;opacity:0;
+  transition:opacity 1s;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(255,0,0,0.15) 100%);
+}
+.war-glow.d2{opacity:0.5}.war-glow.d1{opacity:1}
+</style>
+</head>
+<body>
+<div class="nuke-flash" id="nukeFlash"></div>
+<div class="war-glow" id="warGlow"></div>
+
+<!-- ── Title Screen ── -->
+<div class="screen-title" id="titleScreen">
+  <div class="year-big">1962</div>
+  <h1 id="titleH1">キューバ危機</h1>
+  <h2 id="titleH2">13日間の決断</h2>
+  <div class="subtitle" id="titleSub">CUBAN MISSILE CRISIS — THIRTEEN DAYS</div>
+  <div class="intro-text" id="introText">
+    1962年10月、ソ連がキューバに核ミサイルを配備。<br>
+    人類は核戦争の瀬戸際に立った。<br>
+    あなたの決断が、世界の運命を左右する。
+  </div>
+  <button class="start-btn" id="startBtn" onclick="startGame()">
+    <span data-i18n="start">▶ START</span>
+  </button>
+</div>
+
+<!-- ── End Screen ── -->
+<div class="screen-end" id="endScreen">
+  <h2 id="endTitle"></h2>
+  <div class="end-desc" id="endDesc"></div>
+  <div class="end-stats" id="endStats"></div>
+  <button class="replay-btn" onclick="location.reload()">
+    <span data-i18n="replay">↻ REPLAY</span>
+  </button>
+</div>
+
+<!-- ── Top Bar ── -->
+<div class="top-bar" id="topBar" style="display:none">
+  <div>
+    <span class="label" data-i18n="day">DAY</span>
+    <span class="date" id="dayLabel">1 / 13</span>
+  </div>
+  <div>
+    <span class="date" id="dateLabel">October 16, 1962</span>
+  </div>
+  <div class="lang-sw">
+    <button class="active" onclick="setLang('ja')">JP</button>
+    <button onclick="setLang('en')">EN</button>
+  </div>
+</div>
+
+<!-- ── DEFCON Bar ── -->
+<div class="defcon-bar" id="defconBar" style="display:none">
+  <span class="defcon-label">DEFCON</span>
+  <div class="defcon-indicators">
+    <div class="defcon-dot d5" data-level="5">5</div>
+    <div class="defcon-dot d4" data-level="4">4</div>
+    <div class="defcon-dot d3" data-level="3">3</div>
+    <div class="defcon-dot d2" data-level="2">2</div>
+    <div class="defcon-dot d1" data-level="1">1</div>
+  </div>
+  <div class="meters">
+    <div class="meter meter-world">
+      <span class="meter-label" data-i18n="mWorld">WORLD</span>
+      <div class="meter-bar"><div class="meter-fill" id="meterWorld" style="width:50%"></div></div>
+    </div>
+    <div class="meter meter-soviet">
+      <span class="meter-label" data-i18n="mSoviet">USSR</span>
+      <div class="meter-bar"><div class="meter-fill" id="meterSoviet" style="width:70%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ── -->
+<div class="main" id="mainArea" style="display:none">
+  <div class="map-container" id="mapContainer">
+    <canvas id="mapCanvas"></canvas>
+  </div>
+  <div class="bottom-panel" id="bottomPanel">
+    <div class="briefing" id="briefing"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback hidden" id="feedback"></div>
+    <button class="next-btn hidden" id="nextBtn" onclick="nextDay()">
+      <span data-i18n="nextDay">NEXT DAY ▶</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// Game Data & State
+// ═══════════════════════════════════════════
+let lang = 'ja';
+let state = {
+  day: 0,
+  defcon: 5,
+  world: 50,
+  soviet: 70,
+  phase: 'title', // title, briefing, feedback, end
+  decisions: [],
+  ships: [],
+  missiles: 0,
+  animFrame: 0,
+};
+
+const T = {
+  day: { ja: 'DAY', en: 'DAY' },
+  mWorld: { ja: '世論', en: 'WORLD' },
+  mSoviet: { ja: 'ソ連', en: 'USSR' },
+  nextDay: { ja: '次の日へ ▶', en: 'NEXT DAY ▶' },
+  replay: { ja: '↻ もう一度', en: '↻ REPLAY' },
+  start: { ja: '▶ 開始', en: '▶ START' },
+  titleH1: { ja: 'キューバ危機', en: 'CUBAN MISSILE CRISIS' },
+  titleH2: { ja: '13日間の決断', en: 'Thirteen Days of Decision' },
+  introText: {
+    ja: '1962年10月、ソ連がキューバに核ミサイルを配備。<br>人類は核戦争の瀬戸際に立った。<br>あなたの決断が、世界の運命を左右する。',
+    en: 'October 1962. The Soviet Union deploys nuclear missiles in Cuba.<br>Humanity stands on the brink of nuclear war.<br>Your decisions will determine the fate of the world.'
+  },
+};
+
+const DATES = [
+  'October 16','October 17','October 18','October 19','October 20',
+  'October 21','October 22','October 23','October 24','October 25',
+  'October 26','October 27','October 28'
+];
+const DATES_JA = [
+  '10月16日','10月17日','10月18日','10月19日','10月20日',
+  '10月21日','10月22日','10月23日','10月24日','10月25日',
+  '10月26日','10月27日','10月28日'
+];
+
+const DAYS = [
+  // Day 1 - Oct 16
+  {
+    briefing: {
+      ja: {
+        title: '第1日 — ミサイル発見',
+        source: 'CIA情報部 最高機密',
+        text: 'U-2偵察機がキューバ西部で中距離弾道ミサイル（MRBM）の建設現場を撮影。射程1,800kmのSS-4ミサイルはワシントンD.C.を含む米国東部の主要都市を射程に収める。ケネディ大統領は国家安全保障会議執行委員会（ExComm）を緊急招集した。'
+      },
+      en: {
+        title: 'Day 1 — Missiles Discovered',
+        source: 'CIA INTELLIGENCE — TOP SECRET',
+        text: 'A U-2 reconnaissance flight photographs Soviet MRBM sites under construction in western Cuba. SS-4 missiles with 1,800km range can reach Washington D.C. and major eastern U.S. cities. President Kennedy convenes the Executive Committee of the National Security Council (ExComm).'
+      }
+    },
+    choices: [
+      {
+        ja: '直ちにミサイル基地を空爆する',
+        en: 'Launch immediate air strikes on the missile sites',
+        effects: { defcon: -2, world: -15, soviet: +10 },
+        feedback: {
+          ja: '空爆命令が下される。しかし全基地の破壊は保証されず、ソ連兵の犠牲はモスクワの報復を招く恐れがある。国際社会は衝撃を受ける。',
+          en: 'Air strike orders are given. But complete destruction of all sites cannot be guaranteed, and Soviet casualties risk Moscow\'s retaliation. The international community is shocked.',
+          hist: { ja: '【史実】ExCommの多数派は当初空爆を支持したが、ロバート・ケネディが「真珠湾の逆だ」と反対した。', en: '[Historical] Most ExComm members initially favored strikes, but Robert Kennedy opposed it, calling it "a Pearl Harbor in reverse."' }
+        }
+      },
+      {
+        ja: '海上封鎖（検疫）を検討する',
+        en: 'Consider a naval blockade (quarantine)',
+        effects: { defcon: -1, world: +5, soviet: +5 },
+        feedback: {
+          ja: 'ExCommは海上封鎖案の検討を開始。国際法上「封鎖」は戦争行為のため、「検疫」と呼称することが提案される。慎重だが断固とした対応として評価される。',
+          en: 'ExComm begins examining the naval blockade option. Since "blockade" is an act of war under international law, the term "quarantine" is proposed. Seen as a measured but firm response.',
+          hist: { ja: '【史実】これが最終的にケネディが選んだ道筋となった。', en: '[Historical] This is the path Kennedy ultimately chose.' }
+        }
+      },
+      {
+        ja: '外交ルートで秘密裏に交渉する',
+        en: 'Pursue secret diplomatic negotiations',
+        effects: { defcon: 0, world: +10, soviet: -5 },
+        feedback: {
+          ja: '外交チャンネルを通じてソ連に接触を試みる。しかしミサイル建設は急ピッチで進行中であり、時間は味方しない。軍からは弱腰との批判が起きる。',
+          en: 'Diplomatic channels are opened to the Soviets. But missile construction continues at a rapid pace — time is not on your side. The military criticizes this as weakness.',
+          hist: { ja: '【史実】外交のみのアプローチは検討されたが、ミサイル完成までの時間的制約から却下された。', en: '[Historical] A diplomatic-only approach was considered but rejected due to time pressure before missiles became operational.' }
+        }
+      }
+    ]
+  },
+  // Day 2 - Oct 17
+  {
+    briefing: {
+      ja: {
+        title: '第2日 — 脅威の全貌',
+        source: '国防情報局 緊急報告',
+        text: '追加のU-2偵察により、中距離弾道ミサイル（IRBM）の建設現場も発見。SS-5ミサイルの射程は4,000km以上で、米国のほぼ全土が射程内に入る。ExCommでは空爆派と封鎖派の議論が白熱している。'
+      },
+      en: {
+        title: 'Day 2 — Full Threat Revealed',
+        source: 'DEFENSE INTELLIGENCE AGENCY — URGENT',
+        text: 'Additional U-2 flights discover IRBM sites. SS-5 missiles have a range of over 4,000km, putting nearly all of the continental U.S. within range. ExComm debate intensifies between air strike and blockade advocates.'
+      }
+    },
+    choices: [
+      {
+        ja: '空爆の標的リストを拡大し、準備を加速する',
+        en: 'Expand the target list and accelerate strike preparations',
+        effects: { defcon: -1, world: -10, soviet: +10 },
+        feedback: {
+          ja: '統合参謀本部は500回以上の出撃を計画。しかし作戦規模の拡大は秘密保持を困難にし、ソ連に事前察知される危険が高まる。',
+          en: 'The Joint Chiefs plan over 500 sorties. But the expanding operation makes secrecy difficult and increases the risk of Soviet detection.',
+          hist: { ja: '【史実】カーティス・ルメイ空軍参謀総長は大規模空爆を強く主張した。', en: '[Historical] Air Force Chief Curtis LeMay strongly advocated for a massive air strike.' }
+        }
+      },
+      {
+        ja: '封鎖の具体案を練り、法的根拠を整える',
+        en: 'Develop detailed blockade plans and legal justification',
+        effects: { defcon: 0, world: +5, soviet: 0 },
+        feedback: {
+          ja: '国務省と国防省が封鎖の法的根拠を検討。米州機構（OAS）憲章に基づく集団的自衛権の行使として正当化する案が浮上。封鎖線の位置と範囲の議論が始まる。',
+          en: 'State and Defense departments examine legal basis. A plan emerges to justify it as collective self-defense under the OAS Charter. Discussions begin on blockade line position and scope.',
+          hist: { ja: '【史実】リオ条約に基づく法的正当化が最終的に採用された。', en: '[Historical] Legal justification based on the Rio Treaty was ultimately adopted.' }
+        }
+      },
+      {
+        ja: 'ソ連大使に秘密メッセージを送る',
+        en: 'Send a secret message to the Soviet ambassador',
+        effects: { defcon: 0, world: 0, soviet: -8 },
+        feedback: {
+          ja: 'ドブルイニン大使への非公式接触を試みる。しかし大使自身がミサイル配備を知らされていない可能性があり、効果は不透明。',
+          en: 'An informal approach to Ambassador Dobrynin is attempted. However, the ambassador himself may not have been informed of the missile deployment.',
+          hist: { ja: '【史実】ドブルイニンは実際にミサイル配備を知らされていなかった。', en: '[Historical] Dobrynin was in fact not informed about the missile deployment.' }
+        }
+      }
+    ]
+  },
+  // Day 3 - Oct 18
+  {
+    briefing: {
+      ja: {
+        title: '第3日 — グロムイコとの対面',
+        source: 'ホワイトハウス 大統領執務室',
+        text: 'ソ連外相グロムイコがホワイトハウスを訪問。「キューバへの武器供与は純粋に防衛目的である」と主張。ケネディはU-2写真の存在を伏せたまま対面する。この瞬間、あなたは歴史的なポーカーゲームの渦中にいる。'
+      },
+      en: {
+        title: 'Day 3 — Face to Face with Gromyko',
+        source: 'WHITE HOUSE — OVAL OFFICE',
+        text: 'Soviet Foreign Minister Gromyko visits the White House. He claims "weapons supplied to Cuba are purely defensive." Kennedy meets him without revealing the U-2 photos. You are in the middle of a historic poker game.'
+      }
+    },
+    choices: [
+      {
+        ja: 'U-2写真を突きつけ、グロムイコに撤去を要求する',
+        en: 'Confront Gromyko with the U-2 photos and demand removal',
+        effects: { defcon: -1, world: +5, soviet: +15 },
+        feedback: {
+          ja: 'グロムイコは動揺するが、モスクワへの報告により、ソ連側も対応を加速させる。奇襲の機会は失われる。クレムリンは態度を硬化させる。',
+          en: 'Gromyko is shaken, but his report to Moscow causes the Soviets to accelerate their response. The element of surprise is lost. The Kremlin hardens its stance.',
+          hist: { ja: '【史実】ケネディはこの選択肢を検討したが退けた。手の内を見せないことが重要だと判断した。', en: '[Historical] Kennedy considered this but decided against it. He judged it important not to show his hand.' }
+        }
+      },
+      {
+        ja: '何も知らないふりを続け、情報を握り続ける',
+        en: 'Play ignorant and maintain the information advantage',
+        effects: { defcon: 0, world: 0, soviet: 0 },
+        feedback: {
+          ja: 'ケネディはポーカーフェイスを貫く。グロムイコは疑いなく退室。この情報優位は、今後の作戦展開において極めて重要な価値を持つ。',
+          en: 'Kennedy maintains his poker face. Gromyko leaves unsuspecting. This information advantage will prove crucial for operations ahead.',
+          hist: { ja: '【史実】これがケネディの実際の選択。後にケネディは「人生で最も困難なポーカーゲームだった」と語った。', en: '[Historical] This was Kennedy\'s actual choice. He later called it "the most difficult poker game of my life."' }
+        }
+      },
+      {
+        ja: 'キューバの防衛力増強に対する「深い懸念」を伝える',
+        en: 'Express "deep concern" about Cuba\'s military buildup',
+        effects: { defcon: 0, world: +5, soviet: +5 },
+        feedback: {
+          ja: 'やんわりとした警告は、グロムイコにアメリカが何かを掴んでいることを匂わせる。ソ連は慎重になるが、ミサイル建設は止まらない。',
+          en: 'A subtle warning hints to Gromyko that America knows something. The Soviets become cautious, but missile construction continues.',
+          hist: { ja: '【史実】ケネディは懸念を間接的に示唆したが、具体的な情報は明かさなかった。', en: '[Historical] Kennedy subtly hinted at concerns but revealed no specific intelligence.' }
+        }
+      }
+    ]
+  },
+  // Day 4 - Oct 19
+  {
+    briefing: {
+      ja: {
+        title: '第4日 — 決断の時',
+        source: 'ExComm 極秘会議録',
+        text: 'ExCommの議論は最終段階。空爆派と封鎖派が拮抗する中、ロバート・ケネディ司法長官が兄を説得する。「我が国は真珠湾攻撃のようなことをする国ではない」。大統領は最終決断を迫られている。'
+      },
+      en: {
+        title: 'Day 4 — Time to Decide',
+        source: 'EXCOMM — TOP SECRET MINUTES',
+        text: 'ExComm debate reaches its final stage. Strike and blockade factions are deadlocked. Attorney General Robert Kennedy persuades his brother: "My brother is not going to be the Tojo of the 1960s." The President faces his final decision.'
+      }
+    },
+    choices: [
+      {
+        ja: '海上検疫を正式に承認する',
+        en: 'Formally approve the naval quarantine',
+        effects: { defcon: -1, world: +10, soviet: +5 },
+        feedback: {
+          ja: '大統領は海上検疫を承認。段階的なエスカレーション管理が可能な選択肢として、空爆よりも制御可能と判断された。軍の展開準備が本格化する。',
+          en: 'The President approves the naval quarantine. It allows graduated escalation management and is judged more controllable than air strikes. Military deployment preparations intensify.',
+          hist: { ja: '【史実】10月20日にケネディは海上検疫を最終承認した。', en: '[Historical] Kennedy gave final approval for the quarantine on October 20.' }
+        }
+      },
+      {
+        ja: '限定的な外科手術的空爆を承認する',
+        en: 'Approve limited surgical air strikes',
+        effects: { defcon: -2, world: -10, soviet: +15 },
+        feedback: {
+          ja: '外科手術的空爆が承認される。しかし軍は「外科手術的」では不十分と主張し、大規模作戦への拡大を求める。一度始めれば止められない連鎖が始まる恐れがある。',
+          en: 'Surgical air strikes are approved. But the military argues "surgical" is insufficient and pushes for a larger operation. Once started, an unstoppable chain of escalation may begin.',
+          hist: { ja: '【史実】統合参謀本部は「外科手術的」空爆は技術的に不可能と助言していた。', en: '[Historical] The Joint Chiefs advised that "surgical" strikes were technically impossible.' }
+        }
+      },
+      {
+        ja: 'さらに24時間の猶予を求め、両案の準備を同時に進める',
+        en: 'Request 24 more hours and prepare both options simultaneously',
+        effects: { defcon: 0, world: 0, soviet: +5 },
+        feedback: {
+          ja: '決断の先送りにより、ミサイル建設がさらに進行。しかし両面の準備が整うことで、最終的な選択の柔軟性は維持される。',
+          en: 'Delaying the decision allows missile construction to progress. However, preparing both options maintains flexibility for the final choice.',
+          hist: { ja: '【史実】実際には10月19日の時点で封鎖派が優勢になりつつあった。', en: '[Historical] By October 19, the blockade faction was already gaining the upper hand.' }
+        }
+      }
+    ]
+  },
+  // Day 5 - Oct 20
+  {
+    briefing: {
+      ja: {
+        title: '第5日 — 封鎖線の設定',
+        source: '海軍作戦部 作戦計画書',
+        text: '検疫の法的・軍事的準備が進む。重要な判断：封鎖線をどこに設定するか。キューバに近いほど圧力は強いが、ソ連艦船との接触リスクも高まる。艦隊の展開位置が危機のエスカレーション速度を決定する。'
+      },
+      en: {
+        title: 'Day 5 — Setting the Blockade Line',
+        source: 'NAVAL OPERATIONS — OPERATIONAL PLAN',
+        text: 'Legal and military preparations for the quarantine proceed. A critical decision: where to set the blockade line. Closer to Cuba means more pressure, but also higher risk of contact with Soviet vessels. Fleet positioning will determine the speed of escalation.'
+      }
+    },
+    choices: [
+      {
+        ja: '封鎖線をキューバ沿岸500海里に設定（攻撃的）',
+        en: 'Set blockade line at 500 nautical miles from Cuba (aggressive)',
+        effects: { defcon: -1, world: -5, soviet: +10 },
+        feedback: {
+          ja: '500海里の封鎖線は広大な海域をカバーし、ソ連艦船に決断の時間をほとんど与えない。軍事的には有利だが、不測の衝突リスクが高まる。',
+          en: 'A 500nm line covers a vast area and gives Soviet ships almost no time to decide. Militarily advantageous, but risk of accidental confrontation increases.',
+          hist: { ja: '【史実】当初は800海里が計画されたが、マクナマラ国防長官がソ連に対応時間を与えるため500海里に縮小した。', en: '[Historical] Initially planned at 800nm, but SecDef McNamara reduced it to 500nm to give the Soviets more time to respond.' }
+        }
+      },
+      {
+        ja: '800海里に設定し、ソ連に判断の時間を与える',
+        en: 'Set at 800 nautical miles, giving Soviets time to decide',
+        effects: { defcon: 0, world: +5, soviet: -5 },
+        feedback: {
+          ja: '800海里はモスクワに対応を協議する時間を与える。偶発的衝突のリスクは低下し、外交的解決の余地が広がる。',
+          en: 'The 800nm line gives Moscow time to consult and respond. Risk of accidental confrontation is reduced, and space for diplomatic resolution widens.',
+          hist: { ja: '【史実】最終的な封鎖線は約500海里に設定された。', en: '[Historical] The final quarantine line was set at approximately 500 nautical miles.' }
+        }
+      },
+      {
+        ja: 'キューバ領海ぎりぎり（選択的検疫）',
+        en: 'Just outside Cuban territorial waters (selective quarantine)',
+        effects: { defcon: -1, world: -5, soviet: +5 },
+        feedback: {
+          ja: '極めて近い封鎖線は事実上の軍事包囲。国際法上の正当性が問われ、ソ連が「侵略行為」として非難する口実を与える可能性がある。',
+          en: 'An extremely close line is effectively a military siege. International legal justification is questioned, potentially giving Soviets grounds to denounce it as "aggression."',
+          hist: { ja: '【史実】この選択肢はエスカレーションリスクが高すぎるとして採用されなかった。', en: '[Historical] This option was rejected as the escalation risk was deemed too high.' }
+        }
+      }
+    ]
+  },
+  // Day 6 - Oct 21
+  {
+    briefing: {
+      ja: {
+        title: '第6日 — 嵐の前の静けさ',
+        source: 'ホワイトハウス 状況室',
+        text: 'DEFCON 3発令。B-52戦略爆撃機が核爆弾を搭載して24時間空中待機態勢に入る。明日のケネディ大統領の国民向け演説に先立ち、同盟国への通知が必要。情報漏洩のリスクと信頼関係のバランスが問われる。'
+      },
+      en: {
+        title: 'Day 6 — Calm Before the Storm',
+        source: 'WHITE HOUSE — SITUATION ROOM',
+        text: 'DEFCON 3 is declared. B-52 strategic bombers go on 24-hour airborne alert with nuclear weapons. Before Kennedy\'s address to the nation tomorrow, allies must be notified. The balance between information security and trust is at stake.'
+      }
+    },
+    choices: [
+      {
+        ja: 'NATO同盟国に先に通知し、結束を固める',
+        en: 'Notify NATO allies first and build solidarity',
+        effects: { defcon: 0, world: +10, soviet: 0 },
+        feedback: {
+          ja: 'マクミラン英首相、ド・ゴール仏大統領、アデナウアー西独首相に特使を派遣。同盟国は驚愕するも団結を約束。ただし情報漏洩のリスクは高まった。',
+          en: 'Special envoys are sent to British PM Macmillan, French President de Gaulle, and West German Chancellor Adenauer. Allies are shocked but pledge solidarity. However, risk of leaks increases.',
+          hist: { ja: '【史実】ディーン・アチソンが特使としてド・ゴールに説明した。ド・ゴールは写真を見ずに「盟友の言葉を信じる」と応じた。', en: '[Historical] Dean Acheson was sent as envoy to de Gaulle, who responded "I trust my ally\'s word" without even looking at the photos.' }
+        }
+      },
+      {
+        ja: '議会に先に通知し、国内の政治基盤を固める',
+        en: 'Notify Congress first and secure domestic political base',
+        effects: { defcon: 0, world: 0, soviet: 0 },
+        feedback: {
+          ja: '議会指導部への説明が行われるが、一部のタカ派議員は封鎖を「弱腰」と批判し、空爆と侵攻を要求。国内世論は分裂の兆しを見せる。',
+          en: 'Congressional leaders are briefed, but some hawks criticize the blockade as "weak" and demand air strikes and invasion. Domestic opinion shows signs of division.',
+          hist: { ja: '【史実】上院外交委員長フルブライトと上院議員ラッセルは侵攻を主張した。', en: '[Historical] Senate Foreign Relations Chairman Fulbright and Senator Russell argued for invasion.' }
+        }
+      },
+      {
+        ja: '全世界に同時発表し、最大のインパクトを狙う',
+        en: 'Announce simultaneously to the world for maximum impact',
+        effects: { defcon: 0, world: -5, soviet: +5 },
+        feedback: {
+          ja: '同盟国は事前通知なしに重大情報を知らされ、不信感を抱く。しかしソ連への奇襲的効果は最大化される。',
+          en: 'Allies feel betrayed by learning critical information without prior notice. However, the surprise effect on the Soviets is maximized.',
+          hist: { ja: '【史実】ケネディは同盟国と議会の双方に事前通知したが、演説のわずか数時間前だった。', en: '[Historical] Kennedy notified both allies and Congress, but only hours before the speech.' }
+        }
+      }
+    ]
+  },
+  // Day 7 - Oct 22
+  {
+    briefing: {
+      ja: {
+        title: '第7日 — 世界への宣言',
+        source: '全米テレビ・ラジオ中継',
+        text: 'ケネディ大統領は午後7時、全米に向けてテレビ演説を行い、キューバのソ連ミサイル配備と海上検疫を発表する。この演説が世界の反応を決定する。言葉の選び方が、平和と戦争の分水嶺となる。'
+      },
+      en: {
+        title: 'Day 7 — Address to the World',
+        source: 'NATIONAL TELEVISION & RADIO BROADCAST',
+        text: 'President Kennedy addresses the nation at 7 PM, announcing Soviet missile deployment in Cuba and the naval quarantine. This speech will determine the world\'s reaction. The choice of words becomes the watershed between peace and war.'
+      }
+    },
+    choices: [
+      {
+        ja: '軍事的な決意を強調し、ソ連に最後通牒を突きつける',
+        en: 'Emphasize military resolve and deliver an ultimatum to the USSR',
+        effects: { defcon: -1, world: -5, soviet: +10 },
+        feedback: {
+          ja: '力強い演説はアメリカ国民の団結を引き出すが、フルシチョフを追い詰める。ソ連が面子を保てる退路を塞ぐことで、危機のエスカレーションリスクが高まる。',
+          en: 'A forceful speech rallies Americans but corners Khrushchev. Blocking the Soviet leader\'s face-saving exit increases the risk of escalation.',
+          hist: { ja: '【史実】一部の顧問は最後通牒型の演説を推奨した。', en: '[Historical] Some advisors recommended an ultimatum-style speech.' }
+        }
+      },
+      {
+        ja: '事実を冷静に提示し、外交的解決の道を残す',
+        en: 'Present facts calmly and leave room for diplomatic resolution',
+        effects: { defcon: 0, world: +10, soviet: -5 },
+        feedback: {
+          ja: '冷静で事実に基づく演説は国際社会の支持を集める。フルシチョフに退路を残すことで、交渉の余地が維持される。ただし国内のタカ派は不満を表明。',
+          en: 'A calm, fact-based speech wins international support. Leaving Khrushchev room to retreat maintains negotiation space. However, domestic hawks express dissatisfaction.',
+          hist: { ja: '【史実】ケネディの実際の演説は断固としているが、外交的解決への道も示唆するバランスの取れたものだった。', en: '[Historical] Kennedy\'s actual speech was firm but balanced, hinting at a path to diplomatic resolution.' }
+        }
+      },
+      {
+        ja: '偵察写真を公開し、ソ連の嘘を暴く',
+        en: 'Release reconnaissance photos and expose Soviet lies',
+        effects: { defcon: 0, world: +15, soviet: +5 },
+        feedback: {
+          ja: '写真の公開はソ連の「防衛的武器のみ」という主張を完全に打ち砕く。世界世論はアメリカ側に大きく傾く。しかしソ連は屈辱を感じ、態度を硬化させる可能性がある。',
+          en: 'Photo release completely demolishes the Soviet claim of "defensive weapons only." World opinion shifts strongly to America\'s side. But the Soviets may feel humiliated and harden their stance.',
+          hist: { ja: '【史実】写真は演説後に公開され、国連でのアドレー・スティーブンソンの有名な対決で使用された。', en: '[Historical] Photos were released after the speech and used in Adlai Stevenson\'s famous UN confrontation.' }
+        }
+      }
+    ]
+  },
+  // Day 8 - Oct 23
+  {
+    briefing: {
+      ja: {
+        title: '第8日 — 検疫発動',
+        source: '大西洋艦隊司令部',
+        text: '海上検疫が正式に発効。180隻の米海軍艦艇がカリブ海に展開。米州機構（OAS）は全会一致で検疫を支持。一方、フルシチョフはこれを「海賊行為」と非難し、ソ連船舶に封鎖線突破を命じたとの情報が入る。'
+      },
+      en: {
+        title: 'Day 8 — Quarantine in Effect',
+        source: 'ATLANTIC FLEET COMMAND',
+        text: 'The naval quarantine officially takes effect. 180 US Navy vessels deploy to the Caribbean. The OAS votes unanimously to support the quarantine. Meanwhile, Khrushchev denounces it as "piracy" and reportedly orders Soviet ships to break through the blockade line.'
+      }
+    },
+    choices: [
+      {
+        ja: 'フルシチョフに断固たる回答を送り、一歩も引かない姿勢を示す',
+        en: 'Send a firm response to Khrushchev showing an unyielding stance',
+        effects: { defcon: -1, world: 0, soviet: +10 },
+        feedback: {
+          ja: '断固たる返信は危機感を高める。フルシチョフは引くに引けない状況に追い込まれ、両国は衝突コースに向かう。',
+          en: 'A firm reply heightens tension. Khrushchev is backed into a corner with no way to retreat, putting both nations on a collision course.',
+          hist: { ja: '【史実】ケネディの返信は毅然としつつも対話の余地を残すものだった。', en: '[Historical] Kennedy\'s reply was resolute but left room for dialogue.' }
+        }
+      },
+      {
+        ja: '交渉の用意を示しつつ、検疫の断行を伝える',
+        en: 'Signal willingness to negotiate while maintaining the quarantine',
+        effects: { defcon: 0, world: +5, soviet: -5 },
+        feedback: {
+          ja: 'バランスの取れた回答はフルシチョフに考える時間を与える。検疫は維持されるが、外交的解決への扉も開かれたまま。クレムリン内部で議論が始まる。',
+          en: 'A balanced response gives Khrushchev time to think. The quarantine is maintained, but the door to diplomatic resolution stays open. Debate begins within the Kremlin.',
+          hist: { ja: '【史実】ケネディはバックチャンネルを通じて交渉の意思も示していた。', en: '[Historical] Kennedy also signaled willingness to negotiate through back channels.' }
+        }
+      },
+      {
+        ja: '検疫の執行を厳格化し、全船舶を臨検する',
+        en: 'Tighten quarantine enforcement and inspect all vessels',
+        effects: { defcon: -1, world: -5, soviet: +5 },
+        feedback: {
+          ja: '全船舶の臨検は強いメッセージだが、石油タンカーや民間船まで停止させることで、国際的な反発を招く。封鎖の「検疫」としての正当性が揺らぐ。',
+          en: 'Inspecting all vessels sends a strong message, but stopping oil tankers and civilian ships invites international backlash. The legitimacy of the "quarantine" is undermined.',
+          hist: { ja: '【史実】実際には最初に停止させる船は慎重に選ばれた。', en: '[Historical] In reality, the first ships to be stopped were carefully selected.' }
+        }
+      }
+    ]
+  },
+  // Day 9 - Oct 24
+  {
+    briefing: {
+      ja: {
+        title: '第9日 — 瀬戸際',
+        source: '海軍情報部 緊急通信',
+        text: 'ソ連船団が封鎖線に接近中。潜水艦がソ連貨物船を護衛していることが判明。一部のソ連船が速度を落とし始め、数隻が停止または反転したとの報告が入る。ディーン・ラスク国務長官：「我々は目と目を合わせている。そして向こうが先にまばたきしたようだ」。'
+      },
+      en: {
+        title: 'Day 9 — Eyeball to Eyeball',
+        source: 'NAVAL INTELLIGENCE — FLASH TRAFFIC',
+        text: 'Soviet ships approach the quarantine line. Submarines are confirmed escorting Soviet cargo vessels. Some Soviet ships begin slowing, with reports that several have stopped or turned back. Secretary of State Dean Rusk: "We\'re eyeball to eyeball, and I think the other fellow just blinked."'
+      }
+    },
+    choices: [
+      {
+        ja: '最初に接近する船舶を臨検し、封鎖の実効性を示す',
+        en: 'Board the first approaching ship and demonstrate blockade effectiveness',
+        effects: { defcon: -1, world: 0, soviet: +5 },
+        feedback: {
+          ja: '最初の臨検は成功するが、緊張は極限に達する。次に接近するのがソ連海軍護衛艦だった場合、武力衝突は避けられない。',
+          en: 'The first inspection succeeds, but tension peaks. If the next approaching vessel is a Soviet naval escort, armed conflict is unavoidable.',
+          hist: { ja: '【史実】最初に臨検されたのはソ連船ではなく、レバノン船籍のマルクラ号だった。', en: '[Historical] The first ship inspected was not Soviet but the Lebanese-flagged Marucla.' }
+        }
+      },
+      {
+        ja: '石油タンカー「ブカレスト号」を通過させる（武器を積んでいない）',
+        en: 'Let the tanker Bucharest pass (not carrying weapons)',
+        effects: { defcon: 0, world: +5, soviet: -10 },
+        feedback: {
+          ja: '武器を積んでいないことが確認されたタンカーの通過を許可。これはソ連に「合理的で選択的な検疫」というメッセージを送り、全面衝突の回避に貢献する。',
+          en: 'Allowing a confirmed weapons-free tanker to pass sends the message of a "rational, selective quarantine" to the Soviets, helping avoid all-out confrontation.',
+          hist: { ja: '【史実】ブカレスト号は実際に通過を許可された。ケネディはエスカレーション回避を優先した。', en: '[Historical] The Bucharest was actually allowed to pass. Kennedy prioritized de-escalation.' }
+        }
+      },
+      {
+        ja: 'ソ連潜水艦を浮上させ、優位を示す',
+        en: 'Force Soviet submarines to surface to demonstrate dominance',
+        effects: { defcon: -1, world: -5, soviet: +10 },
+        feedback: {
+          ja: '爆雷による警告投下でソ連潜水艦を浮上させようとする。潜水艦艦長は核魚雷の使用を検討する可能性がある — これは人類最大の危機の一つになりかねない。',
+          en: 'Depth charges are used to force Soviet submarines to surface. The submarine captains may consider using nuclear torpedoes — this could become one of humanity\'s greatest crises.',
+          hist: { ja: '【史実】実際にB-59潜水艦では核魚雷発射が検討されたが、ワシリー・アルヒーポフ副艦長が制止し、人類は救われた。', en: '[Historical] Submarine B-59 actually considered launching a nuclear torpedo, but Vice-Captain Vasili Arkhipov prevented it, saving humanity.' }
+        }
+      }
+    ]
+  },
+  // Day 10 - Oct 25
+  {
+    briefing: {
+      ja: {
+        title: '第10日 — 国連の対決',
+        source: '国連安全保障理事会',
+        text: '国連でアドレー・スティーブンソン米国大使とソ連のゾーリン大使が対決。スティーブンソンが「あなたは今、世界の法廷にいるのです」と迫り、ソ連のミサイル配備を否定するゾーリンに偵察写真を突きつける歴史的瞬間が訪れる。'
+      },
+      en: {
+        title: 'Day 10 — Confrontation at the UN',
+        source: 'UN SECURITY COUNCIL',
+        text: 'US Ambassador Adlai Stevenson confronts Soviet Ambassador Zorin at the UN. Stevenson declares "You are in the courtroom of world opinion" and presents reconnaissance photos to Zorin, who denies the missile deployment. A historic moment unfolds.'
+      }
+    },
+    choices: [
+      {
+        ja: '全ての偵察情報を国連で公開する',
+        en: 'Release all reconnaissance intelligence at the UN',
+        effects: { defcon: 0, world: +15, soviet: +5 },
+        feedback: {
+          ja: 'スティーブンソンの有名な一言が響く：「翻訳を待つ必要はありません！」。写真は世界中に報道され、ソ連の嘘が暴かれる。国際世論はアメリカ支持に大きく傾く。',
+          en: 'Stevenson\'s famous words ring out: "Don\'t wait for the translation!" Photos are broadcast worldwide, exposing Soviet lies. World opinion shifts strongly in America\'s favor.',
+          hist: { ja: '【史実】スティーブンソンの国連での対決は冷戦の最も劇的な瞬間の一つとして記憶されている。', en: '[Historical] Stevenson\'s UN confrontation is remembered as one of the most dramatic moments of the Cold War.' }
+        }
+      },
+      {
+        ja: '一部の情報のみを公開し、残りを交渉カードとして温存する',
+        en: 'Release partial information and keep the rest as a negotiation card',
+        effects: { defcon: 0, world: +8, soviet: -5 },
+        feedback: {
+          ja: '選択的な情報公開はインパクトを弱めるが、残りの情報は今後の秘密交渉で切り札として使える。外交のプロフェッショナルな判断と評価される。',
+          en: 'Selective disclosure weakens the impact, but remaining intelligence serves as leverage in future secret negotiations. Seen as a professionally diplomatic judgment.',
+          hist: { ja: '【史実】実際にはかなりの情報が公開されたが、一部は機密のまま保持された。', en: '[Historical] In reality, considerable information was released, but some was kept classified.' }
+        }
+      },
+      {
+        ja: '国連にキューバ査察団の派遣を提案する',
+        en: 'Propose sending a UN inspection team to Cuba',
+        effects: { defcon: 0, world: +10, soviet: -10 },
+        feedback: {
+          ja: '国連査察の提案はソ連を窮地に追い込む。受け入れればミサイルが確認され、拒否すれば有罪を自白したも同然。外交的に巧みな一手。',
+          en: 'The UN inspection proposal puts the Soviets in a bind. Acceptance confirms the missiles; refusal is tantamount to confession. A diplomatically masterful move.',
+          hist: { ja: '【史実】ウ・タント国連事務総長が仲介を試みたが、カストロはキューバへの査察を拒否した。', en: '[Historical] UN Secretary-General U Thant attempted mediation, but Castro refused inspections of Cuba.' }
+        }
+      }
+    ]
+  },
+  // Day 11 - Oct 26
+  {
+    briefing: {
+      ja: {
+        title: '第11日 — フルシチョフの手紙',
+        source: 'モスクワ発 緊急通信',
+        text: 'フルシチョフから長文で感情的な書簡が届く。「戦争の結び目を引き締めるのではなく、解くべきだ」。ミサイル撤去の条件として、アメリカによるキューバ不侵攻の約束を求めている。同時に、ABCニュース記者スカリを通じたバックチャンネルでも同様の提案が伝えられる。'
+      },
+      en: {
+        title: 'Day 11 — Khrushchev\'s Letter',
+        source: 'MOSCOW — URGENT COMMUNICATION',
+        text: 'A long, emotional letter arrives from Khrushchev: "We must not tighten the knot of war but untie it." He proposes missile removal in exchange for a US pledge not to invade Cuba. A similar proposal comes through a back channel via ABC News reporter John Scali.'
+      }
+    },
+    choices: [
+      {
+        ja: 'フルシチョフの条件を即座に受け入れる',
+        en: 'Accept Khrushchev\'s terms immediately',
+        effects: { defcon: +1, world: +10, soviet: -20 },
+        feedback: {
+          ja: '即座の受諾は危機を急速に終結させる可能性がある。しかし翌日、より厳しい条件の第二の書簡が届く可能性も…。早まった合意は交渉ポジションを弱める恐れ。',
+          en: 'Immediate acceptance could rapidly end the crisis. But a second letter with harsher terms might arrive tomorrow... A premature agreement could weaken the negotiating position.',
+          hist: { ja: '【史実】ケネディは即座の返答を避け、ExCommで慎重に検討した。', en: '[Historical] Kennedy avoided an immediate response and carefully deliberated with ExComm.' }
+        }
+      },
+      {
+        ja: '条件を検討しつつ、追加条件の余地を探る',
+        en: 'Study the terms while exploring room for additional conditions',
+        effects: { defcon: 0, world: +5, soviet: -5 },
+        feedback: {
+          ja: '慎重な検討は賢明だが、時間がかかる。ミサイル基地の建設は続いており、24時間後にはより多くのミサイルが運用可能になる可能性がある。',
+          en: 'Careful deliberation is wise, but time-consuming. Missile site construction continues, and more missiles may become operational within 24 hours.',
+          hist: { ja: '【史実】ExCommは翌日の第二書簡を待つことになる。', en: '[Historical] ExComm would have to wait for the second letter the following day.' }
+        }
+      },
+      {
+        ja: 'バックチャンネルを通じてより有利な条件を模索する',
+        en: 'Seek better terms through the back channel',
+        effects: { defcon: 0, world: 0, soviet: -8 },
+        feedback: {
+          ja: 'バックチャンネル交渉はクレムリンの真意を探る有効な手段。スカリを通じた接触は公式チャンネルでは言えない譲歩の余地を示す可能性がある。',
+          en: 'Back-channel negotiation is an effective way to probe the Kremlin\'s true intentions. Contact through Scali may reveal possible concessions that cannot be made through official channels.',
+          hist: { ja: '【史実】スカリを通じたバックチャンネルは実際に重要な役割を果たした。', en: '[Historical] The back channel through Scali did indeed play an important role.' }
+        }
+      }
+    ]
+  },
+  // Day 12 - Oct 27 (Black Saturday)
+  {
+    briefing: {
+      ja: {
+        title: '第12日 — 暗黒の土曜日',
+        source: '最高機密 — 大統領直通',
+        text: '人類史上最も危険な一日。①フルシチョフから第二の書簡：トルコのジュピターミサイル撤去を追加要求。②キューバ上空でU-2偵察機が撃墜、ルドルフ・アンダーソン少佐が死亡。③別のU-2がアラスカ上空で偶然ソ連領空に迷い込む。④カストロがフルシチョフに先制核攻撃を促す電報を送る。世界は核戦争の淵に立っている。'
+      },
+      en: {
+        title: 'Day 12 — Black Saturday',
+        source: 'TOP SECRET — EYES ONLY POTUS',
+        text: 'The most dangerous day in human history. ①Khrushchev\'s second letter demands removal of Jupiter missiles from Turkey. ②A U-2 is shot down over Cuba; Major Rudolf Anderson is killed. ③Another U-2 accidentally strays into Soviet airspace over Alaska. ④Castro sends a telegram urging Khrushchev to launch a preemptive nuclear strike. The world stands at the brink of nuclear war.'
+      }
+    },
+    choices: [
+      {
+        ja: '第一の書簡にのみ返信し、第二の書簡を無視する（トローロープ策）',
+        en: 'Reply only to the first letter, ignoring the second (Trollope Ploy)',
+        effects: { defcon: 0, world: +5, soviet: -15 },
+        feedback: {
+          ja: 'ロバート・ケネディの提案による「トローロープ策」：より好条件の第一書簡にのみ回答し、第二書簡をなかったことにする。外交的に巧妙な手法で、フルシチョフに名誉ある撤退の道を示す。同時にトルコのミサイル撤去は秘密裏に約束する。',
+          en: 'Robert Kennedy\'s "Trollope Ploy": respond only to the more favorable first letter, pretending the second never arrived. A diplomatically brilliant move that offers Khrushchev an honorable retreat. The Turkey missile removal is secretly promised.',
+          hist: { ja: '【史実】これが実際に採用された戦略であり、トルコのジュピターミサイル撤去は数ヶ月後に秘密裏に実行された。', en: '[Historical] This was the strategy actually adopted. The Jupiter missiles in Turkey were secretly removed months later.' }
+        }
+      },
+      {
+        ja: 'U-2撃墜への報復として、キューバのSAMサイトを空爆する',
+        en: 'Retaliate for the U-2 shootdown by bombing Cuban SAM sites',
+        effects: { defcon: -2, world: -10, soviet: +20 },
+        feedback: {
+          ja: '報復空爆はソ連軍兵士の犠牲を伴い、エスカレーションの連鎖を引き起こす。ソ連はベルリンへの報復措置を検討し始め、NATOとワルシャワ条約機構の全面対決に発展する恐れがある。',
+          en: 'Retaliatory strikes would cause Soviet military casualties, triggering an escalation chain. The Soviets begin considering retaliatory measures in Berlin, risking full NATO-Warsaw Pact confrontation.',
+          hist: { ja: '【史実】統合参謀本部は報復を強く主張したが、ケネディは拒否した。', en: '[Historical] The Joint Chiefs strongly urged retaliation, but Kennedy refused.' }
+        }
+      },
+      {
+        ja: '第二書簡の条件も含めて公式に受け入れる（トルコのミサイルも撤去）',
+        en: 'Publicly accept both letters\' terms (including Turkey missile removal)',
+        effects: { defcon: +1, world: -5, soviet: -20 },
+        feedback: {
+          ja: 'トルコミサイル撤去の公式受諾はNATO同盟国に衝撃を与える。「圧力に屈した」との批判を受け、ソ連が今後も脅迫的外交を用いる前例を作る恐れがある。しかし危機は確実に終結する。',
+          en: 'Publicly accepting Turkey missile removal shocks NATO allies. Criticism of "yielding to pressure" may set a precedent for Soviet coercive diplomacy. But the crisis will certainly end.',
+          hist: { ja: '【史実】トルコミサイル撤去は極秘合意であり、公式には約束されなかった。', en: '[Historical] Turkey missile removal was a secret agreement, never officially promised.' }
+        }
+      }
+    ]
+  },
+  // Day 13 - Oct 28
+  {
+    briefing: {
+      ja: {
+        title: '第13日 — 終結',
+        source: 'モスクワ放送 公開書簡',
+        text: 'フルシチョフがモスクワ放送を通じて公開書簡を発表。「キューバからの攻撃的兵器の撤去を命じた」。世界は核戦争の淵から引き返した。しかし、最終的な合意の形が今後の冷戦の行方を左右する。この13日間の決断が、あなたの世界をどう形作ったのか。'
+      },
+      en: {
+        title: 'Day 13 — Resolution',
+        source: 'MOSCOW RADIO — OPEN LETTER',
+        text: 'Khrushchev announces through Moscow Radio: "I have ordered the removal of offensive weapons from Cuba." The world steps back from the brink of nuclear war. But the shape of the final agreement will influence the course of the Cold War. How have your thirteen days of decisions shaped your world?'
+      }
+    },
+    choices: [
+      {
+        ja: '合意を厳格に受け入れ、検証体制を要求する',
+        en: 'Accept the agreement strictly and demand verification measures',
+        effects: { defcon: +2, world: +5, soviet: +5 },
+        feedback: {
+          ja: '厳格な検証要求は交渉を長引かせるが、ミサイル撤去の確実性を高める。信頼ではなく検証に基づく合意は、今後の軍縮交渉の模範となる。',
+          en: 'Strict verification demands prolong negotiations but ensure missile removal. An agreement based on verification rather than trust becomes a model for future arms control talks.',
+          hist: { ja: '【史実】カストロは現地査察を拒否したため、検証は海上と空中から行われた。', en: '[Historical] Castro refused on-site inspection, so verification was conducted from sea and air.' }
+        }
+      },
+      {
+        ja: '合意を受け入れ、より広範な核軍縮交渉を提案する',
+        en: 'Accept and propose broader nuclear disarmament negotiations',
+        effects: { defcon: +2, world: +15, soviet: -10 },
+        feedback: {
+          ja: '危機の終結を出発点として、両超大国は核軍備管理の新時代に踏み出す。翌年の部分的核実験禁止条約への道が開かれる。平和への希望が芽生える。',
+          en: 'Using the crisis\'s end as a starting point, both superpowers enter a new era of nuclear arms control. The path opens to next year\'s Partial Nuclear Test Ban Treaty. Hope for peace begins to grow.',
+          hist: { ja: '【史実】1963年に部分的核実験禁止条約が締結され、米ソ間のホットラインが設置された。', en: '[Historical] In 1963, the Partial Nuclear Test Ban Treaty was signed and the US-Soviet hotline was established.' }
+        }
+      },
+      {
+        ja: '勝利宣言を控え、フルシチョフの体面を保つ',
+        en: 'Refrain from declaring victory and preserve Khrushchev\'s dignity',
+        effects: { defcon: +2, world: +10, soviet: -15 },
+        feedback: {
+          ja: 'ケネディはフルシチョフを公に恥をかかせないよう配慮する。勝ち誇らない姿勢は、ソ連指導部が今後の交渉に前向きになる土壌を作る。真のリーダーシップの証。',
+          en: 'Kennedy takes care not to publicly humiliate Khrushchev. The absence of triumphalism creates conditions for Soviet leaders to engage positively in future negotiations. A mark of true leadership.',
+          hist: { ja: '【史実】ケネディは勝利宣言を禁じ、「誰も勝利を主張すべきではない」と語った。', en: '[Historical] Kennedy prohibited any victory declarations, saying "there should be no claims of victory."' }
+        }
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════
+// Map Drawing
+// ═══════════════════════════════════════════
+const canvas = document.getElementById('mapCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+
+function resizeCanvas() {
+  const container = document.getElementById('mapContainer');
+  const dpr = window.devicePixelRatio || 1;
+  W = container.clientWidth;
+  H = container.clientHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// Simplified map coordinates (normalized 0-1)
+const FLORIDA = [
+  [0.42,0.08],[0.50,0.08],[0.52,0.10],[0.54,0.12],[0.56,0.10],
+  [0.60,0.08],[0.65,0.06],[0.70,0.05],[0.72,0.05],
+  [0.72,0.12],[0.68,0.15],[0.62,0.18],[0.58,0.22],
+  [0.55,0.28],[0.53,0.34],[0.50,0.40],[0.48,0.44],
+  [0.46,0.42],[0.44,0.38],[0.43,0.34],[0.41,0.30],
+  [0.40,0.25],[0.39,0.20],[0.38,0.15],[0.40,0.10]
+];
+
+const CUBA = [
+  [0.15,0.58],[0.20,0.56],[0.28,0.54],[0.35,0.53],[0.42,0.52],
+  [0.50,0.52],[0.55,0.53],[0.60,0.55],[0.65,0.56],[0.70,0.58],
+  [0.73,0.60],[0.75,0.62],[0.73,0.64],[0.70,0.65],[0.65,0.64],
+  [0.60,0.63],[0.55,0.62],[0.50,0.60],[0.45,0.59],[0.40,0.58],
+  [0.35,0.59],[0.30,0.60],[0.25,0.62],[0.20,0.63],[0.17,0.62],
+  [0.15,0.60]
+];
+
+const YUCATAN = [
+  [0.0,0.50],[0.05,0.48],[0.10,0.50],[0.12,0.55],
+  [0.10,0.60],[0.05,0.62],[0.0,0.62]
+];
+
+const HAITI = [
+  [0.78,0.56],[0.82,0.54],[0.87,0.54],[0.90,0.56],
+  [0.90,0.60],[0.87,0.62],[0.82,0.62],[0.78,0.60]
+];
+
+const JAMAICA = [
+  [0.58,0.68],[0.62,0.67],[0.66,0.68],[0.66,0.71],[0.62,0.72],[0.58,0.71]
+];
+
+// Ship positions (normalized)
+const SHIP_TYPES = { us: '#33aaff', soviet: '#ff4444', sub: '#ff8800' };
+
+function initShips() {
+  state.ships = [
+    // US Navy blockade ships
+    { x: 0.35, y: 0.42, type: 'us', label: 'USS Essex' },
+    { x: 0.55, y: 0.38, type: 'us', label: 'USS Randolph' },
+    { x: 0.70, y: 0.45, type: 'us', label: 'USS Enterprise' },
+    { x: 0.85, y: 0.40, type: 'us', label: 'USS Kennedy' },
+    { x: 0.25, y: 0.45, type: 'us', label: 'USS Newport News' },
+    // Soviet ships approaching
+    { x: 0.95, y: 0.30, type: 'soviet', label: 'Gagarin', tx: 0.65, ty: 0.50 },
+    { x: 0.98, y: 0.20, type: 'soviet', label: 'Kimovsk', tx: 0.60, ty: 0.48 },
+    { x: 0.90, y: 0.15, type: 'soviet', label: 'Bucharest', tx: 0.55, ty: 0.45 },
+    // Submarine
+    { x: 0.80, y: 0.50, type: 'sub', label: 'B-59' },
+  ];
+}
+
+function drawMap(t) {
+  ctx.clearRect(0, 0, W, H);
+
+  // Ocean gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#0a1628');
+  grad.addColorStop(1, '#061220');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(51,255,51,0.05)';
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i < W; i += 40) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.stroke();
+  }
+  for (let i = 0; i < H; i += 40) {
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke();
+  }
+
+  // Radar sweep
+  const radarX = W * 0.5, radarY = H * 0.4;
+  const radarAngle = (t * 0.001) % (Math.PI * 2);
+  const radarGrad = ctx.createConicalGradient
+    ? null
+    : ctx.createRadialGradient(radarX, radarY, 0, radarX, radarY, W * 0.45);
+  ctx.save();
+  ctx.globalAlpha = 0.08;
+  ctx.beginPath();
+  ctx.moveTo(radarX, radarY);
+  ctx.arc(radarX, radarY, W * 0.45, radarAngle - 0.5, radarAngle, false);
+  ctx.closePath();
+  ctx.fillStyle = '#33ff33';
+  ctx.fill();
+  ctx.restore();
+
+  // Draw landmasses
+  drawLand(FLORIDA, '#1a3a1a', '#2a5a2a');
+  drawLand(CUBA, '#2a1a0a', '#4a3a1a');
+  drawLand(YUCATAN, '#1a3a1a', '#2a4a2a');
+  drawLand(HAITI, '#1a2a1a', '#2a3a2a');
+  drawLand(JAMAICA, '#1a2a1a', '#2a3a2a');
+
+  // Labels
+  ctx.font = '10px "Courier New", monospace';
+  ctx.fillStyle = 'rgba(51,255,51,0.4)';
+  ctx.fillText('FLORIDA', W * 0.50, H * 0.12);
+  ctx.fillStyle = 'rgba(255,170,0,0.5)';
+  ctx.fillText('CUBA', W * 0.45, H * 0.56);
+  ctx.fillStyle = 'rgba(51,255,51,0.3)';
+  ctx.fillText('JAMAICA', W * 0.58, H * 0.74);
+  ctx.fillText('HAITI', W * 0.80, H * 0.58);
+  ctx.fillText('MEXICO', W * 0.02, H * 0.48);
+
+  // Quarantine line (arc)
+  if (state.day >= 4) {
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = 'rgba(51,255,51,0.3)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(W * 0.50, H * 0.58, W * 0.38, H * 0.25, 0, Math.PI * 1.2, Math.PI * 1.8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Label
+    ctx.font = '9px "Courier New", monospace';
+    ctx.fillStyle = 'rgba(51,255,51,0.4)';
+    ctx.fillText('QUARANTINE LINE', W * 0.15, H * 0.38);
+    ctx.restore();
+  }
+
+  // Missile sites on Cuba
+  if (state.day >= 0) {
+    const sites = [
+      [0.35, 0.55], [0.45, 0.54], [0.55, 0.56]
+    ];
+    sites.forEach(([sx, sy], i) => {
+      if (i <= state.day / 3) {
+        const pulse = Math.sin(t * 0.003 + i) * 0.5 + 0.5;
+        ctx.save();
+        ctx.fillStyle = `rgba(255,0,0,${0.3 + pulse * 0.4})`;
+        ctx.beginPath();
+        ctx.arc(W * sx, H * sy, 4 + pulse * 3, 0, Math.PI * 2);
+        ctx.fill();
+        // cross
+        ctx.strokeStyle = '#ff3333';
+        ctx.lineWidth = 1;
+        const r = 6;
+        ctx.beginPath();
+        ctx.moveTo(W * sx - r, H * sy - r);
+        ctx.lineTo(W * sx + r, H * sy + r);
+        ctx.moveTo(W * sx + r, H * sy - r);
+        ctx.lineTo(W * sx - r, H * sy + r);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+  }
+
+  // Ships
+  const progress = Math.min(state.day / 12, 1);
+  state.ships.forEach((ship, i) => {
+    let sx = ship.x, sy = ship.y;
+    // Soviet ships approach
+    if (ship.tx !== undefined) {
+      const sp = Math.min(progress * 1.5, 1);
+      if (state.day >= 8 && i >= 6 && i <= 7) {
+        // Some ships stop/turn back on day 9+
+        const stop = Math.min((state.day - 8) / 4, 0.7);
+        sx = ship.x + (ship.tx - ship.x) * (sp - stop);
+        sy = ship.y + (ship.ty - ship.y) * (sp - stop);
+      } else {
+        sx = ship.x + (ship.tx - ship.x) * sp;
+        sy = ship.y + (ship.ty - ship.y) * sp;
+      }
+    }
+    // Draw ship
+    const color = SHIP_TYPES[ship.type];
+    const blink = ship.type === 'sub' ? Math.sin(t * 0.005 + i) > 0 : true;
+    if (blink) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      if (ship.type === 'sub') {
+        // Diamond shape for sub
+        ctx.moveTo(W * sx, H * sy - 4);
+        ctx.lineTo(W * sx + 4, H * sy);
+        ctx.lineTo(W * sx, H * sy + 4);
+        ctx.lineTo(W * sx - 4, H * sy);
+      } else {
+        // Triangle for surface ships
+        ctx.moveTo(W * sx, H * sy - 5);
+        ctx.lineTo(W * sx + 4, H * sy + 3);
+        ctx.lineTo(W * sx - 4, H * sy + 3);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+  });
+
+  // DEFCON color border
+  const defColors = { 5: '#33ff33', 4: '#88ff33', 3: '#ffff33', 2: '#ffaa33', 1: '#ff3333' };
+  const bc = defColors[state.defcon] || '#33ff33';
+  ctx.strokeStyle = bc;
+  ctx.lineWidth = 2;
+  ctx.globalAlpha = 0.3 + Math.sin(t * 0.002) * 0.1;
+  ctx.strokeRect(1, 1, W - 2, H - 2);
+  ctx.globalAlpha = 1;
+
+  // Day indicator on map
+  ctx.font = 'bold 11px "Courier New", monospace';
+  ctx.fillStyle = 'rgba(255,170,0,0.6)';
+  const dateStr = lang === 'ja' ? DATES_JA[state.day] : DATES[state.day];
+  ctx.fillText(dateStr + ', 1962', W * 0.02, H - 10);
+
+  // Washington D.C. marker
+  ctx.fillStyle = 'rgba(51,255,51,0.4)';
+  ctx.beginPath();
+  ctx.arc(W * 0.65, H * 0.04, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = '8px "Courier New", monospace';
+  ctx.fillText('WASHINGTON D.C.', W * 0.68, H * 0.05);
+
+  // Moscow direction arrow
+  ctx.save();
+  ctx.font = '8px "Courier New", monospace';
+  ctx.fillStyle = 'rgba(255,68,68,0.3)';
+  ctx.fillText('→ MOSCOW', W * 0.88, H * 0.08);
+  ctx.restore();
+}
+
+function drawLand(coords, fill, stroke) {
+  ctx.beginPath();
+  coords.forEach(([x, y], i) => {
+    if (i === 0) ctx.moveTo(W * x, H * y);
+    else ctx.lineTo(W * x, H * y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+// Animation Loop
+// ═══════════════════════════════════════════
+let animRunning = false;
+function animate(t) {
+  if (!animRunning) return;
+  drawMap(t);
+  requestAnimationFrame(animate);
+}
+
+// ═══════════════════════════════════════════
+// Game Logic
+// ═══════════════════════════════════════════
+function startGame() {
+  document.getElementById('titleScreen').style.display = 'none';
+  document.getElementById('topBar').style.display = '';
+  document.getElementById('defconBar').style.display = '';
+  document.getElementById('mainArea').style.display = '';
+
+  state.day = 0;
+  state.defcon = 5;
+  state.world = 50;
+  state.soviet = 70;
+  state.decisions = [];
+  state.phase = 'briefing';
+
+  initShips();
+  resizeCanvas();
+  animRunning = true;
+  requestAnimationFrame(animate);
+
+  showDay();
+}
+
+function showDay() {
+  const day = DAYS[state.day];
+  if (!day) { endGame(); return; }
+
+  state.phase = 'briefing';
+
+  // Update top bar
+  document.getElementById('dayLabel').textContent = `${state.day + 1} / 13`;
+  const dateStr = lang === 'ja' ? DATES_JA[state.day] : DATES[state.day];
+  document.getElementById('dateLabel').textContent = dateStr + ', 1962';
+
+  // Update DEFCON display
+  updateDefcon();
+  updateMeters();
+
+  // Briefing
+  const b = day.briefing[lang];
+  document.getElementById('briefing').innerHTML =
+    `<div class="day-title">${b.title}</div>` +
+    `<div class="source">${b.source}</div>` +
+    `<div>${b.text}</div>`;
+
+  // Choices
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  choicesEl.classList.remove('hidden');
+  day.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-id">${String.fromCharCode(65 + i)}</span>${c[lang]}`;
+    btn.onclick = () => makeChoice(i);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('feedback').classList.add('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+}
+
+function makeChoice(idx) {
+  const day = DAYS[state.day];
+  const choice = day.choices[idx];
+
+  state.decisions.push(idx);
+
+  // Apply effects
+  state.defcon = Math.max(1, Math.min(5, state.defcon + (choice.effects.defcon || 0)));
+  state.world = Math.max(0, Math.min(100, state.world + (choice.effects.world || 0)));
+  state.soviet = Math.max(0, Math.min(100, state.soviet + (choice.effects.soviet || 0)));
+
+  updateDefcon();
+  updateMeters();
+
+  // Check for nuclear war
+  if (state.defcon <= 1) {
+    setTimeout(() => nuclearWar(), 500);
+    return;
+  }
+
+  // Show feedback
+  state.phase = 'feedback';
+  const fb = choice.feedback;
+  document.getElementById('choices').classList.add('hidden');
+  const feedbackEl = document.getElementById('feedback');
+  feedbackEl.classList.remove('hidden');
+  feedbackEl.innerHTML = `<div>${fb[lang]}</div><div class="hist">${fb.hist[lang]}</div>`;
+
+  // Show next button
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.remove('hidden');
+  nextBtn.querySelector('span').textContent = state.day >= 12
+    ? (lang === 'ja' ? '結果を見る ▶' : 'SEE RESULTS ▶')
+    : (lang === 'ja' ? '次の日へ ▶' : 'NEXT DAY ▶');
+}
+
+function nextDay() {
+  state.day++;
+  if (state.day >= 13) {
+    endGame();
+  } else {
+    showDay();
+  }
+}
+
+function updateDefcon() {
+  document.querySelectorAll('.defcon-dot').forEach(dot => {
+    const level = parseInt(dot.dataset.level);
+    dot.classList.toggle('active', level === state.defcon);
+    dot.classList.toggle('lit', level >= state.defcon);
+  });
+
+  const glow = document.getElementById('warGlow');
+  glow.className = 'war-glow';
+  if (state.defcon <= 2) glow.classList.add('d' + state.defcon);
+}
+
+function updateMeters() {
+  document.getElementById('meterWorld').style.width = state.world + '%';
+  document.getElementById('meterSoviet').style.width = state.soviet + '%';
+}
+
+function nuclearWar() {
+  const flash = document.getElementById('nukeFlash');
+  flash.classList.add('active');
+  setTimeout(() => {
+    flash.classList.remove('active');
+    animRunning = false;
+    const endEl = document.getElementById('endScreen');
+    endEl.classList.add('show');
+    document.getElementById('endTitle').textContent = lang === 'ja' ? '核戦争' : 'NUCLEAR WAR';
+    document.getElementById('endTitle').style.color = '#ff3333';
+    document.getElementById('endDesc').innerHTML = lang === 'ja'
+      ? 'DEFCONが1に達し、核戦争が勃発した。<br>数時間のうちに、数億人の命が失われた。<br>あなたの決断は、人類を滅亡の淵に追いやった。<br><br>歴史は教える — 核の瀬戸際では、<br>最も勇敢な行動は「撃たない」ことだった。'
+      : 'DEFCON reached 1. Nuclear war erupted.<br>Hundreds of millions perished within hours.<br>Your decisions pushed humanity to the brink of extinction.<br><br>History teaches us — at the nuclear brink,<br>the bravest action was to not pull the trigger.';
+    document.getElementById('endStats').textContent = `Day ${state.day + 1} / 13 — DEFCON 1`;
+  }, 2000);
+}
+
+function endGame() {
+  animRunning = false;
+  const endEl = document.getElementById('endScreen');
+  endEl.classList.add('show');
+
+  // Calculate ending
+  const score = state.world - state.soviet + (state.defcon * 10);
+  let title, desc, color;
+
+  if (score >= 60) {
+    // Best ending
+    color = '#33ff33';
+    title = lang === 'ja' ? '平和の勝利' : 'VICTORY FOR PEACE';
+    desc = lang === 'ja'
+      ? '危機は平和的に解決された。あなたの冷静な判断と外交的手腕が、核戦争を回避しただけでなく、米ソ間の新たな対話の時代を切り開いた。<br><br>1963年、部分的核実験禁止条約が締結。<br>米ソ間のホットラインが設置された。<br>あなたの13日間は、人類の未来を救った。'
+      : 'The crisis was resolved peacefully. Your calm judgment and diplomatic skill not only averted nuclear war but opened a new era of US-Soviet dialogue.<br><br>In 1963, the Partial Nuclear Test Ban Treaty was signed.<br>The US-Soviet hotline was established.<br>Your thirteen days saved humanity\'s future.';
+  } else if (score >= 30) {
+    color = '#ffff33';
+    title = lang === 'ja' ? '危機の終結' : 'CRISIS RESOLVED';
+    desc = lang === 'ja'
+      ? '危機は終結したが、代償を伴った。ミサイルは撤去されたが、米ソ関係は緊張したまま。冷戦はまだ続く。<br><br>しかし最も重要なこと — 核のボタンは押されなかった。<br>それは、あなたの決断の最大の成果である。'
+      : 'The crisis ended, but at a cost. Missiles were removed, but US-Soviet relations remain tense. The Cold War continues.<br><br>But the most important thing — the nuclear button was never pressed.<br>That is the greatest achievement of your decisions.';
+  } else {
+    color = '#ffaa33';
+    title = lang === 'ja' ? '辛うじて回避' : 'BARELY AVERTED';
+    desc = lang === 'ja'
+      ? '世界は核戦争を辛うじて回避した。あなたの決断はしばしば危険な方向に傾いたが、最後の瞬間で引き返すことができた。<br><br>核兵器の時代において、指導者の冷静さが<br>数十億の命を左右することを、この13日間は証明している。'
+      : 'The world barely avoided nuclear war. Your decisions often leaned toward danger, but you pulled back at the last moment.<br><br>In the nuclear age, these thirteen days prove that<br>a leader\'s composure determines the fate of billions.';
+  }
+
+  document.getElementById('endTitle').textContent = title;
+  document.getElementById('endTitle').style.color = color;
+  document.getElementById('endDesc').innerHTML = desc;
+  document.getElementById('endStats').innerHTML =
+    `DEFCON ${state.defcon} | ` +
+    `${lang === 'ja' ? '国際世論' : 'World'}: ${state.world}% | ` +
+    `${lang === 'ja' ? 'ソ連の意志' : 'USSR Resolve'}: ${state.soviet}%`;
+}
+
+// ═══════════════════════════════════════════
+// Language Switch
+// ═══════════════════════════════════════════
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-sw button').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === (l === 'ja' ? 'JP' : 'EN'));
+  });
+
+  // Update title screen
+  const h1 = document.getElementById('titleH1');
+  const h2 = document.getElementById('titleH2');
+  const intro = document.getElementById('introText');
+  if (h1) h1.textContent = T.titleH1[l];
+  if (h2) h2.textContent = T.titleH2[l];
+  if (intro) intro.innerHTML = T.introText[l];
+
+  // Update i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (T[key]) el.textContent = T[key][l];
+  });
+
+  // If in game, refresh current day display
+  if (state.phase === 'briefing' && state.day < 13) {
+    showDay();
+  }
+}
+
+// ═══════════════════════════════════════════
+// Init
+// ═══════════════════════════════════════════
+window.addEventListener('resize', () => {
+  if (animRunning) resizeCanvas();
+});
+
+// Title screen language switch
+document.querySelector('.screen-title').insertAdjacentHTML('beforeend',
+  `<div class="lang-sw" style="position:absolute;top:16px;right:16px">
+    <button class="active" onclick="setLang('ja')">JP</button>
+    <button onclick="setLang('en')">EN</button>
+  </div>`
+);
+</script>
+</body>
+</html>
